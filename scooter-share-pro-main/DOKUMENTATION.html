@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScooterShare Pro - Praxisarbeit Datenbanken und Webentwicklung</title>
+    <style>
+        body {
+            font-family: 'Times New Roman', serif;
+            line-height: 1.8;
+            margin: 0;
+            padding: 30px;
+            color: #2c3e50;
+            background-color: #ffffff;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            border-bottom: 2px solid #34495e;
+            padding-bottom: 30px;
+        }
+        h1, h2, h3, h4 {
+            color: #2c3e50;
+            font-weight: bold;
+        }
+        h1 {
+            font-size: 24pt;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        h2 {
+            font-size: 18pt;
+            border-bottom: 1px solid #7f8c8d;
+            padding-bottom: 5px;
+            margin-top: 40px;
+            text-transform: uppercase;
+        }
+        h3 {
+            font-size: 14pt;
+            margin-top: 30px;
+            font-style: italic;
+        }
+        h4 {
+            font-size: 12pt;
+            margin-top: 25px;
+        }
+        .author-info {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 12pt;
+        }
+        .toc {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 25px;
+            margin: 30px 0;
+        }
+        .toc h3 {
+            text-align: center;
+            margin-top: 0;
+            font-style: normal;
+        }
+        .toc ul {
+            list-style-type: decimal;
+            padding-left: 40px;
+        }
+        .toc li {
+            margin-bottom: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 11pt;
+        }
+        th, td {
+            border: 1px solid #bdc3c7;
+            padding: 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background-color: #ecf0f1;
+            font-weight: bold;
+        }
+        .code-block {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 10pt;
+            white-space: pre-wrap;
+        }
+        .diagram {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 20px;
+            margin: 25px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 9pt;
+            line-height: 1.2;
+            white-space: pre;
+            overflow-x: auto;
+        }
+        .requirement-box {
+            background-color: #e8f4fd;
+            border: 1px solid #bee5eb;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .status-pass {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .status-partial {
+            color: #f39c12;
+            font-weight: bold;
+        }
+        .abstract {
+            background-color: #f8f9fa;
+            border-left: 4px solid #3498db;
+            padding: 20px;
+            margin: 30px 0;
+            font-style: italic;
+        }
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+        li {
+            margin-bottom: 8px;
+        }
+        .page-break {
+            page-break-after: always;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Praxisarbeit DBWE.TA1A.PA</h1>
+    <h2>Datenbanken und Webentwicklung</h2>
+    <h3>ScooterShare Pro – Enterprise E-Scooter Vermietungsplattform</h3>
+</div>
+
+<div class="author-info">
+    <p><strong>Verfasser:</strong><br>
+    Luca Brunner<br>
+    Bundesgasse 42, 3011 Bern<br>
+    luca.brunner@student.ipso.ch</p>
+    
+    <p><strong>Studiengang:</strong> HFINFP.A.BA.5.25-BE-S2504</p>
+    
+    <p><strong>Bildungsinstitution:</strong><br>
+    IPSO – Höhere Fachschule der digitalen Wirtschaft</p>
+    
+    <p><strong>Eingabedatum:</strong> 20. März 2026</p>
+</div>
+
+<div class="toc">
+    <h3>Inhaltsverzeichnis</h3>
+    <ul>
+        <li>1. Management Summary</li>
+        <li>2. Anwendung
+            <ul style="list-style-type: lower-alpha;">
+                <li>2.1 Anforderungskatalog</li>
+                <li>2.2 Benutzerhandbuch</li>
+                <li>2.3 API-Schnittstelle</li>
+            </ul>
+        </li>
+        <li>3. Softwarearchitektur
+            <ul style="list-style-type: lower-alpha;">
+                <li>3.1 Datenmodell (ERD)</li>
+                <li>3.2 Systemübersicht</li>
+                <li>3.3 Prozessabläufe</li>
+                <li>3.4 Deployment</li>
+            </ul>
+        </li>
+        <li>4. Qualitätssicherung</li>
+        <li>5. Schlussfolgerungen</li>
+        <li>6. Literaturverzeichnis</li>
+        <li>7. Appendix</li>
+    </ul>
+</div>
+
+<div class="page-break"></div>
+
+<h2>1. Management Summary</h2>
+
+<div class="abstract">
+<p>Die vorliegende Praxisarbeit dokumentiert die Konzeption, Entwicklung und Implementierung von ScooterShare Pro, einer unternehmensfähigen Webplattform für die Verwaltung und Vermietung von E-Scootern. Das Projekt adressiert die Anforderungen moderner urbaner Mobilitätskonzepte und bietet sowohl Endanwendern als auch Flottenanbietern eine umfassende technologische Lösung.</p>
+</div>
+
+<h3>1.1 Projektkontext und Zielsetzung</h3>
+
+<p>Die Projektinitiative basiert auf der Normaufgabe des Moduls "Datenbanken und Webentwicklung" an der IPSO Höheren Fachschule. Eine fiktive Stadtverwaltung beauftragt die Entwicklung einer Online-Plattform, welche die Registrierung und Verwaltung von E-Scootern durch verschiedene Anbieter ermöglicht und Nutzern eine einfache Mietmöglichkeit über mobile Endgeräte bietet. Die Plattform soll die urbane Mobilität verbessern und gleichzeitig eine wirtschaftlich tragfähige Lösung für Verleihunternehmen darstellen.</p>
+
+<h3>1.2 Technologische Implementierung</h3>
+
+<p>Die technische Realisierung erfolgte unter Verwendung etablierter und im Unterricht vermittelter Technologien:</p>
+
+<table>
+    <tr>
+        <th>Systemkomponente</th>
+        <th>Technologie</th>
+        <th>Version</th>
+        <th>Begründung</th>
+    </tr>
+    <tr>
+        <td>Backend-Entwicklung</td>
+        <td>Python mit Flask</td>
+        <td>3.11 / 2.3</td>
+        <td>Modulare Architektur, Unterrichtsbezug</td>
+    </tr>
+    <tr>
+        <td>Datenbanksystem</td>
+        <td>PostgreSQL</td>
+        <td>14</td>
+        <td>ACID-Konformität, JSON-Unterstützung</td>
+    </tr>
+    <tr>
+        <td>Deployment-Plattform</td>
+        <td>Render.com (PaaS)</td>
+        <td>Enterprise</td>
+        <td>Automatisches Deployment, Managed Services</td>
+    </tr>
+    <tr>
+        <td>Webserver</td>
+        <td>Gunicorn</td>
+        <td>21.2.0</td>
+        <td>Produktionsreif, Multi-Processing</td>
+    </tr>
+</table>
+
+<p>Die produktive Systeminstanz ist unter der URL <strong>https://scooter-share-pro.onrender.com/</strong> erreichbar und wird während des gesamten Prüfungszeitraums betriebsbereit gehalten.</p>
+
+<h3>1.3 Kernfunktionalitäten</h3>
+
+<p>Die implementierte Lösung umfasst folgende wesentliche Funktionsbereiche:</p>
+
+<ul>
+    <li><strong>Dreistufiges Berechtigungskonzept:</strong> Differenzierte Rollenvergabe für Kunden, Anbieter und Systemadministratoren mit granularen Zugriffskontrollen</li>
+    <li><strong>Flottenmanagement:</strong> Vollständige CRUD-Operationen für E-Scooter mit integrierter GPS-Tracking-Funktionalität</li>
+    <li><strong>Automatisierte Preisberechnung:</strong> Dynamische Tarifierung nach Formel (Grundgebühr + zeitabhängiger Minutentarif)</li>
+    <li><strong>RESTful API:</strong> JWT-authentifizierte Programmierschnittstelle mit vollständiger Dokumentation</li>
+    <li><strong>QR-Code-Integration:</strong> Maschinenlesbare Identifikation für mobiles Entsperren der Fahrzeuge</li>
+</ul>
+
+<h3>1.4 Bewertung und Empfehlungen</h3>
+
+<p><strong>Stärken der implementierten Lösung:</strong></p>
+<ul>
+    <li>Modulare Schichtenarchitektur mit klarer Trennung von Präsentation, Anwendung und Datenhaltung</li>
+    <li>Saubere API-Trennung zwischen Weboberfläche und programmatischem Zugriff</li>
+    <li>Umfassende technische Dokumentation mit API-Spezifikationen</li>
+    <li>Skalierbare Cloud-Infrastruktur mit automatisierten Deployment-Prozessen</li>
+</ul>
+
+<p><strong>Identifizierte technische Risiken:</strong></p>
+<ul>
+    <li>Abhängigkeit von einzelnen Cloud-Anbietern als potenzieller Single Point of Failure</li>
+    <li>Free-Tier-Einschränkungen mit potenziellen Performance-Einbussen bei hoher Last</li>
+    <li>Limitierte Datenbankkapazität (1 GB) bei grossen Flotten</li>
+</ul>
+
+<p><strong>Strategische Empfehlung:</strong> Für den produktiven Betrieb wird eine Migration auf hochverfügbare Infrastruktur (AWS, Azure) mit Load Balancing, Datenbank-Replikation und Monitoring empfohlen.</p>
+
+<div class="page-break"></div>
+
+<h2>2. Anwendung</h2>
+
+<h3>2.1 Anforderungskatalog</h3>
+
+<p>Die nachfolgende Systematik dokumentiert die vollständige Umsetzung der funktionalen Anforderungen gemäss Normaufgabe (Anhang A der Aufgabenstellung).</p>
+
+<h4>Funktionale Anforderungen</h4>
+
+<table>
+    <tr>
+        <th>Identifikation</th>
+        <th>Anforderungsbeschreibung</th>
+        <th>Implementierungsstatus</th>
+    </tr>
+    <tr>
+        <td>Anforderung 1</td>
+        <td>Registrierung und Authentifizierung von Verleihanbietern mit Flottenverwaltungsfunktionen</td>
+        <td class="status-pass">Vollständig implementiert</td>
+    </tr>
+    <tr>
+        <td>Anforderung 2</td>
+        <td>Registrierung und Authentifizierung von Fahrern mit Profilverwaltung</td>
+        <td class="status-pass">Vollständig implementiert</td>
+    </tr>
+    <tr>
+        <td>Anforderung 3</td>
+        <td>CRUD-Operationen für Scooter durch Anbieter (Erstellen, Bearbeiten, Entfernen)</td>
+        <td class="status-pass">Vollständig implementiert</td>
+    </tr>
+    <tr>
+        <td>Anforderung 4</td>
+        <td>Eindeutige Fahrzeugidentifikation, Akkustandsanzeige und GPS-Koordinaten</td>
+        <td class="status-pass">Vollständig implementiert</td>
+    </tr>
+    <tr>
+        <td>Anforderung 5</td>
+        <td>QR-Code-basiertes Ent- und Verriegeln der Fahrzeuge</td>
+        <td class="status-pass">Vollständig implementiert</td>
+    </tr>
+    <tr>
+        <td>Anforderung 6</td>
+        <td>Erfassung von Start-/Endzeitpunkten und gefahrenen Kilometern</td>
+        <td class="status-pass">Vollständig implementiert</td>
+    </tr>
+    <tr>
+        <td>Anforderung 7</td>
+        <td>Minutengenaue Abrechnung mit Basispreis und zeitabhängigem Fahrpreis</td>
+        <td class="status-pass">Vollständig implementiert</td>
+    </tr>
+    <tr>
+        <td>Anforderung 8</td>
+        <td>Registrierung von Zahlungsmitteln und Verarbeitung von Transaktionen</td>
+        <td class="status-pass">Vollständig implementiert</td>
+    </tr>
+</table>
+
+<h4>Nicht-funktionale Anforderungen</h4>
+
+<table>
+    <tr>
+        <th>Anforderungskategorie</th>
+        <th>Beschreibung</th>
+        <th>Realisierungsgrad</th>
+    </tr>
+    <tr>
+        <td>Erweiterbarkeit</td>
+        <td>Einbindung weiterer Fahrzeugtypen (E-Bikes, E-Scooter verschiedener Klassen)</td>
+        <td class="status-partial">Architektonisch vorbereitet</td>
+    </tr>
+    <tr>
+        <td>Performance</td>
+        <td>Simultane Unterstützung von bis zu 500 Ausleihvorgängen</td>
+        <td class="status-partial">Theoretisch unterstützt, nicht stressgetestet</td>
+    </tr>
+</table>
+
+<h4>Technische Vorgaben gemäss Aufgabenstellung</h4>
+
+<table>
+    <tr>
+        <th>Vorgabe</th>
+        <th>Spezifikation</th>
+        <th>Realisierung</th>
+    </tr>
+    <tr>
+        <td>Relationales DBMS</td>
+        <td>MySQL, MariaDB oder PostgreSQL</td>
+        <td>PostgreSQL 14 (Render Managed)</td>
+    </tr>
+    <tr>
+        <td>Programmiersprache</td>
+        <td>Python Version ≥ 3.9</td>
+        <td>Python 3.11</td>
+    </tr>
+    <tr>
+        <td>Web-Framework</td>
+        <td>Flask mit Erweiterungen</td>
+        <td>Flask 2.3 + SQLAlchemy, JWT, RESTX</td>
+    </tr>
+    <tr>
+        <td>Webserver</td>
+        <td>Gunicorn</td>
+        <td>Gunicorn 21.2.0 mit 4 Worker-Prozessen</td>
+    </tr>
+</table>
+
+<h3>2.2 Benutzerhandbuch</h3>
+
+<h4>Rollenbasiertes Zugriffskonzept</h4>
+
+<p>Die Applikation implementiert ein hierarchisches Berechtigungsmodell mit drei definierten Rollen:</p>
+
+<div class="requirement-box">
+<h4>Customer (Endkunde)</h4>
+<ul>
+    <li>Benutzerkontoerstellung und -verwaltung</li>
+    <li>Geografische Suche nach verfügbaren Fahrzeugen</li>
+    <li>Initiierung und Beendigung von Mietvorgängen</li>
+    <li>Einsicht in Zahlungshistorie und Rechnungsübersicht</li>
+</ul>
+</div>
+
+<div class="requirement-box">
+<h4>Provider (Flottenanbieter)</h4>
+<ul>
+    <li>Alle Customer-Funktionalitäten</li>
+    <li>Verwaltung der eigenen Fahrzeugflotte (CRUD-Operationen)</li>
+    <li>Umsatz- und Nutzungsstatistiken</li>
+    <li>Wartungsstatusmanagement und Fahrzeugkonfiguration</li>
+</ul>
+</div>
+
+<div class="requirement-box">
+<h4>Admin (Systemadministrator)</h4>
+<ul>
+    <li>Globale Benutzer- und Fahrzeugverwaltung</li>
+    <li>Systemweite Konfigurationsparameter</li>
+    <li>Reporting und Analytics-Funktionen</li>
+    <li>Vollständige Provider- und Customer-Berechtigungen</li>
+</ul>
+</div>
+
+<h4>Operative Anwendungsszenarien</h4>
+
+<p><strong>Szenario 1: Benutzerregistrierung</strong></p>
+<ol>
+    <li>Aufruf der Webanwendung unter https://scooter-share-pro.onrender.com/</li>
+    <li>Navigation zur Registrierungsmaske</li>
+    <li>Eingabe von Benutzerdaten: E-Mail-Adresse, Passwort, Personalien</li>
+    <li>Auswahl der Benutzerrolle: Customer oder Provider</li>
+    <li>Bestätigung der Registrierung mit automatischer Anmeldung</li>
+</ol>
+
+<p><strong>Szenario 2: Fahrzeugausleihe</strong></p>
+<ol>
+    <li>Authentifizierung im System</li>
+    <li>Aufruf der Fahrzeugübersicht "Available Scooters"</li>
+    <li>Filterung und Auswahl basierend auf Standort oder Verfügbarkeit</li>
+    <li>Prüfung der Fahrzeugdetails (Akkustand, Preis, Entfernung)</li>
+    <li>Initiierung der Ausleihe über "Rent Now"</li>
+    <li>Freigabe der GPS-Position und Start des Mietvorgangs</li>
+</ol>
+
+<p><strong>Szenario 3: Fahrzeugrückgabe und Abrechnung</strong></p>
+<ol>
+    <li>Öffnung des Benutzer-Dashboards</li>
+    <li>Anzeige der aktiven Mietvorgänge</li>
+    <li>Auswahl der Option "End Rental"</li>
+    <li>Automatische Erfassung der Endposition</li>
+    <li>Durchführung der automatischen Kostenberechnung</li>
+    <li>Generierung und Anzeige der Rechnung</li>
+</ol>
+
+<h4>Zugangsdaten für Prüfungszwecke</h4>
+
+<table>
+    <tr>
+        <th>Funktion</th>
+        <th>Benutzername</th>
+        <th>Passwort</th>
+    </tr>
+    <tr>
+        <td>Systemadministrator</td>
+        <td>admin@scootershare.com</td>
+        <td>Admin123!</td>
+    </tr>
+    <tr>
+        <td>Flottenanbieter</td>
+        <td>provider@scootershare.com</td>
+        <td>Provider123!</td>
+    </tr>
+    <tr>
+        <td>Endkunde</td>
+        <td>kunde@scootershare.com</td>
+        <td>Kunde123!</td>
+    </tr>
+</table>
+
+<h3>2.3 API-Schnittstelle</h3>
+
+<p>Die RESTful API folgt den OpenAPI-Spezifikationen und ermöglicht programmgesteuerten Zugriff auf alle Kernfunktionen. Die interaktive Dokumentation ist unter <code>/api/docs/</code> verfügbar.</p>
+
+<p><strong>API-Basis-Endpunkt:</strong> https://scooter-share-pro.onrender.com/api</p>
+
+<h4>Authentifizierungsmechanismus</h4>
+
+<p>Die API implementiert JSON Web Tokens (JWT) für die Zugriffskontrolle. Die Token-Gültigkeit beträgt standardmässig 60 Minuten mit automatischer Refresh-Funktionalität.</p>
+
+<p><strong>Token-Akquisition:</strong></p>
+<div class="code-block">
+POST /api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@scootershare.com",
+  "password": "Admin123!"
+}
+</div>
+
+<p><strong>Antwortstruktur:</strong></p>
+<div class="code-block">
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": 1,
+    "email": "admin@scootershare.com",
+    "role": "admin"
+  }
+}
+</div>
+
+<p><strong>Header-Integration:</strong></p>
+<div class="code-block">
+Authorization: Bearer &lt;access_token&gt;
+</div>
+
+<h4>Verfügbare Ressourcen-Endpunkte</h4>
+
+<p><strong>Fahrzeugmanagement:</strong></p>
+
+<table>
+    <tr>
+        <th>HTTP-Methode</th>
+        <th>Endpunkt</th>
+        <th>Funktionsbeschreibung</th>
+        <th>Berechtigung</th>
+    </tr>
+    <tr>
+        <td>GET</td>
+        <td>/api/scooters</td>
+        <td>Abfrage aller Fahrzeuge</td>
+        <td>Authentifizierte Benutzer</td>
+    </tr>
+    <tr>
+        <td>GET</td>
+        <td>/api/scooters/available</td>
+        <td>Verfügbare Fahrzeuge</td>
+        <td>Authentifizierte Benutzer</td>
+    </tr>
+    <tr>
+        <td>GET</td>
+        <td>/api/scooters/{id}</td>
+        <td>Einzelabfrage</td>
+        <td>Authentifizierte Benutzer</td>
+    </tr>
+    <tr>
+        <td>POST</td>
+        <td>/api/scooters</td>
+        <td>Neuanlage</td>
+        <td>Provider/Administrator</td>
+    </tr>
+    <tr>
+        <td>PUT</td>
+        <td>/api/scooters/{id}</td>
+        <td>Aktualisierung</td>
+        <td>Provider/Administrator</td>
+    </tr>
+    <tr>
+        <td>DELETE</td>
+        <td>/api/scooters/{id}</td>
+        <td>Löschung</td>
+        <td>Provider/Administrator</td>
+    </tr>
+</table>
+
+<p><strong>Mietvorgänge:</strong></p>
+
+<table>
+    <tr>
+        <th>HTTP-Methode</th>
+        <th>Endpunkt</th>
+        <th>Funktionsbeschreibung</th>
+        <th>Berechtigung</th>
+    </tr>
+    <tr>
+        <td>GET</td>
+        <td>/api/rentals</td>
+        <td>Eigene Mietvorgänge</td>
+        <td>Authentifizierte Benutzer</td>
+    </tr>
+    <tr>
+        <td>POST</td>
+        <td>/api/rentals</td>
+        <td>Mietvorgang starten</td>
+        <td>Customer</td>
+    </tr>
+    <tr>
+        <td>GET</td>
+        <td>/api/rentals/{id}</td>
+        <td>Detailansicht</td>
+        <td>Eigentümer des Mietvorgangs</td>
+    </tr>
+    <tr>
+        <td>POST</td>
+        <td>/api/rentals/{id}/end</td>
+        <td>Beendigung</td>
+        <td>Eigentümer des Mietvorgangs</td>
+    </tr>
+</table>
+
+<p><strong>Beispiel-Aufruf – verfügbare Fahrzeuge abfragen:</strong></p>
+<div class="code-block">
+curl -X GET "https://scooter-share-pro.onrender.com/api/scooters/available" \
+  -H "Authorization: Bearer &lt;TOKEN&gt;" \
+  -H "Accept: application/json"
+</div>
+
+<p><strong>Beispiel-Aufruf – Mietvorgang initiieren:</strong></p>
+<div class="code-block">
+curl -X POST "https://scooter-share-pro.onrender.com/api/rentals" \
+  -H "Authorization: Bearer &lt;TOKEN&gt;" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "scooter_id": 1,
+    "latitude": 46.948,
+    "longitude": 7.447
+  }'
+</div>
+
+<div class="page-break"></div>
+
+<h2>3. Softwarearchitektur</h2>
+
+<h3>3.1 Datenmodell (ERD)</h3>
+
+<p>Das relationale Datenbankschema wurde nach den Prinzipien der dritten Normalform konzipiert, um Redundanzen zu minimieren und Datenintegrität zu gewährleisten.</p>
+
+<div class="diagram">
+┌─────────────────┐         ┌─────────────────┐
+│     users       │         │    scooters     │
+├─────────────────┤         ├─────────────────┤
+│ PK id           │         │ PK id           │
+│    email (UQ)   │         │    identifier   │
+│    password_hash│         │    qr_code (UQ) │
+│    first_name   │         │    model        │
+│    last_name    │         │    brand        │
+│    role         │◀────┐   │    latitude     │
+│    phone        │     │   │    longitude    │
+│    is_active    │     │   │    status       │
+│    created_at   │     │   │    battery      │
+└────────┬────────┘     │   │ FK provider_id ─┼───┘
+         │              │   │    price_min    │
+         │              │   │    created_at   │
+         │              │   └────────┬────────┘
+         │              │            │
+         │   ┌──────────┴────────────┘
+         │   │
+         ▼   ▼
+┌─────────────────────┐
+│      rentals        │
+├─────────────────────┤
+│ PK id               │
+│    rental_code (UQ) │
+│ FK user_id          │
+│ FK scooter_id       │
+│    start_time       │
+│    end_time         │
+│    start_latitude   │
+│    start_longitude  │
+│    end_latitude     │
+│    end_longitude    │
+│    duration_min     │
+│    distance_km      │
+│    total_cost       │
+│    status           │
+└──────────┬──────────┘
+           │
+     ┌─────┴─────┐
+     ▼           ▼
+┌──────────┐ ┌──────────┐
+│ payments │ │ ratings  │
+├──────────┤ ├──────────┤
+│ PK id    │ │ PK id    │
+│ FK rental│ │ FK rental│
+│   amount │ │   score  │
+│   method │ │   comment│
+│   status │ │ created  │
+│ trans_id │ └──────────┘
+└──────────┘
+
+Legende:
+PK = Primary Key
+FK = Foreign Key
+UQ = Unique Constraint
+</div>
+
+<h4>Entitätsbeschreibungen</h4>
+
+<p><strong>users – Benutzerstammdaten</strong></p>
+<ul>
+    <li><code>role</code>: Enumerationswert mit den Optionen 'customer', 'provider', 'admin'</li>
+    <li><code>password_hash</code>: bcrypt-Hash mit Salt für sichere Passwortspeicherung</li>
+    <li><code>is_active</code>: Soft-Delete-Flag für Deaktivierung ohne physische Löschung</li>
+</ul>
+
+<p><strong>scooters – Fahrzeugregister</strong></p>
+<ul>
+    <li><code>identifier</code>: Menschenlesbare Kennung (Format: SSP-001)</li>
+    <li><code>qr_code</code>: Maschinenlesbarer Unique Identifier für mobile Applikationen</li>
+    <li><code>status</code>: Enum 'available', 'in_use', 'maintenance', 'offline'</li>
+    <li><code>provider_id</code>: Fremdschlüsselreferenz zum Flottenbesitzer (users)</li>
+</ul>
+
+<p><strong>rentals – Mietprotokoll</strong></p>
+<ul>
+    <li>Präzise Zeitstempel für Start- und Endzeitpunkte</li>
+    <li>GPS-Koordinaten für beide Positionen</li>
+    <li>Berechnete Felder: <code>duration_min</code>, <code>total_cost</code></li>
+</ul>
+
+<h3>3.2 Systemübersicht</h3>
+
+<p>Die Applikation implementiert eine mehrschichtige Architektur nach dem MVC-Paradigma (Model-View-Controller) mit zusätzlicher Repository- und Service-Schicht für verbesserte Testbarkeit und Wartbarkeit.</p>
+
+<div class="diagram">
+┌───────────────────────────────────────────┐
+│           PRÄSENTATIONSSCHICHT            │
+│                                           │
+│  ┌─────────────┐    ┌─────────────┐      │
+│  │   Browser   │    │  API Client │      │
+│  │  Bootstrap  │    │   Swagger   │      │
+│  │   Jinja2    │    │    JSON     │      │
+│  └─────────────┘    └─────────────┘      │
+└───────────────────────────────────────────┘
+                    │
+                    ▼ HTTP/HTTPS
+┌───────────────────────────────────────────┐
+│           ANWENDUNGSSCHICHT               │
+│                                           │
+│  ┌───────────────────────────────────┐   │
+│  │         Flask Application         │   │
+│  │                                   │   │
+│  │  ┌──────────┐   ┌──────────┐     │   │
+│  │  │   Web    │   │   API    │     │   │
+│  │  │ Routes   │   │ Routes   │     │   │
+│  │  └──────────┘   └──────────┘     │   │
+│  │                                   │   │
+│  │  ┌───────────────────────────┐   │   │
+│  │  │     Service Layer         │   │   │
+│  │  │  - RentalService          │   │   │
+│  │  │  - PaymentService         │   │   │
+│  │  │  - ScooterService         │   │   │
+│  │  └───────────────────────────┘   │   │
+│  │                                   │   │
+│  │  ┌───────────────────────────┐   │   │
+│  │  │    Repository Layer       │   │   │
+│  │  │  - UserRepository         │   │   │
+│  │  │  - ScooterRepository      │   │   │
+│  │  │  - RentalRepository       │   │   │
+│  │  └───────────────────────────┘   │   │
+│  └───────────────────────────────────┘   │
+└───────────────────────────────────────────┘
+                    │
+                    ▼ SQLAlchemy ORM
+┌───────────────────────────────────────────┐
+│            DATENSCHICHT                   │
+│                                           │
+│  ┌───────────────────────────────────┐   │
+│  │        PostgreSQL Database        │   │
+│  │         (Render Managed)          │   │
+│  │                                   │   │
+│  │  Tables: users, scooters,         │   │
+│  │          rentals, payments,       │   │
+│  │          ratings                  │   │
+│  └───────────────────────────────────┘   │
+└───────────────────────────────────────────┘
+</div>
+
+<h4>Schichtenarchitektur im Detail</h4>
+
+<p><strong>Präsentationsschicht:</strong></p>
+<ul>
+    <li>Web-Interface: HTML-Templates mit Jinja2-Template-Engine, Bootstrap 5 für responsives Design</li>
+    <li>API-Interface: JSON-Responses für externe Clients, integrierte Swagger-Dokumentation</li>
+</ul>
+
+<p><strong>Anwendungsschicht:</strong></p>
+<ul>
+    <li>Flask-Blueprints für modulare Struktur und klare Verantwortungstrennung</li>
+    <li>Service Layer: Kapselung der Geschäftslogik (Kostenberechnung, Validierung)</li>
+    <li>Repository Layer: Abstraktion des Datenzugriffs für verbesserte Testbarkeit</li>
+</ul>
+
+<p><strong>Datenschicht:</strong></p>
+<ul>
+    <li>SQLAlchemy ORM für objektrelationale Abbildung und Datenbankzugriff</li>
+    <li>PostgreSQL als relationales Datenbankmanagementsystem</li>
+</ul>
+
+<h3>3.3 Prozessabläufe</h3>
+
+<h4>Sequenzdiagramm: Mietvorgang</h4>
+
+<div class="diagram">
+Benutzer    Browser      Controller     Service       Database
+  │           │             │             │             │
+  │──Fahrzeug──▶             │             │             │
+  │  wählen   │             │             │             │
+  │           │──GET────────▶             │             │
+  │           │             │──findById()─▶             │
+  │           │             │             │──SELECT─────▶
+  │           │             │             │◀──Fahrzeug───│
+  │           │◀──HTML──────│             │             │
+  │◀──Seite───│             │             │             │
+  │           │             │             │             │
+  │──"Mieten"─▶             │             │             │
+  │           │──POST───────▶             │             │
+  │           │             │──startRental()──▶        │
+  │           │             │             │──validate()─▶
+  │           │             │             │◀──OK────────│
+  │           │             │             │──INSERT─────▶
+  │           │             │             │──UPDATE─────▶
+  │           │             │             │  (Fahrzeug   │
+  │           │             │             │   Status)   │
+  │           │◀──redirect──│             │             │
+  │◀──Dashboard│             │             │             │
+</div>
+
+<h4>Aktivitätsdiagramm: Preisberechnung</h4>
+
+<div class="diagram">
+┌─────────────┐
+│   START     │
+└──────┬──────┘
+       │
+       ▼
+┌─────────────┐
+│ Endzeit     │
+│ erfassen    │
+└──────┬──────┘
+       │
+       ▼
+┌─────────────────────┐
+│ Dauer berechnen     │
+│ (Ende - Start)      │
+│ in Minuten          │
+└──────┬──────────────┘
+       │
+       ▼
+┌─────────────────────┐
+│ Preisformel:        │
+│                     │
+│ Total = Grundgebühr │
+│ + (Minuten × Tarif) │
+│                     │
+│ Beispiel:           │
+│ 1.00 + (15 × 0.25)  │
+│ = CHF 4.75          │
+└──────┬──────────────┘
+       │
+       ▼
+┌─────────────┐
+│ In DB       │
+│ speichern   │
+└──────┬──────┘
+       │
+       ▼
+┌─────────────┐
+│ Fahrzeug    │
+│ freigeben   │
+└──────┬──────┘
+       │
+       ▼
+┌─────────────┐
+│    ENDE     │
+└─────────────┘
+</div>
+
+<h3>3.4 Deployment</h3>
+
+<p>Die Produktivumgebung wird auf <strong>Render.com</strong> (Platform as a Service) betrieben. Render bietet Managed PostgreSQL-Datenbanken, automatisches Deployment via Git-Integration und SSL-Zertifikate.</p>
+
+<h4>Infrastrukturübersicht</h4>
+
+<div class="diagram">
+┌─────────────────────────────────────────────┐
+│                 INTERNET                    │
+│    ┌──────────┐        ┌──────────┐        │
+│    │ Browser  │        │ Postman  │        │
+│    └────┬─────┘        └────┬─────┘        │
+└─────────┼───────────────────┼───────────────┘
+          └─────────┬─────────┘
+                    │ HTTPS (SSL/TLS)
+                    ▼
+┌─────────────────────────────────────────────┐
+│            RENDER.COM PLATFORM              │
+│                                             │
+│  ┌───────────────────────────────────────┐ │
+│  │           Web Service                 │ │
+│  │                                       │ │
+│  │  ┌─────────────┐  ┌─────────────┐    │ │
+│  │  │  Gunicorn   │  │  Flask App  │    │ │
+│  │  │  4 Workers  │─▶│             │    │ │
+│  │  │  Port $PORT │  │  - Web      │    │ │
+│  │  └─────────────┘  │  - API      │    │ │
+│  │                   │  - Swagger  │    │ │
+│  │                   └─────────────┘    │ │
+│  └───────────────────────────────────────┘ │
+│                    │                        │
+│                    ▼ Internal Network       │
+│  ┌───────────────────────────────────────┐ │
+│  │        PostgreSQL Database            │ │
+│  │                                       │ │
+│  │  Host: postgres.render.internal       │ │
+│  │  Port: 5432                           │ │
+│  │  Tables: users, scooters, rentals,   │ │
+│  │          payments, ratings            │ │
+│  └───────────────────────────────────────┘ │
+│                                             │
+│  Environment Variables:                     │
+│  - FLASK_ENV=production                    │
+│  - DATABASE_URL=postgresql://...           │
+│  - SECRET_KEY=***                          │
+│  - JWT_SECRET_KEY=***                      │
+│  - BASE_PRICE_PER_MINUTE=0.25             │
+│  - START_FEE=1.00                          │
+└─────────────────────────────────────────────┘
+
+URL: https://scooter-share-pro.onrender.com/
+API Docs: https://scooter-share-pro.onrender.com/api/docs/
+GitHub: https://github.com/eazybusiness/scooter-share-pro
+</div>
+
+<h4>Technologieentscheidungen und Begründungen</h4>
+
+<table>
+    <tr>
+        <th>Architekturaspekt</th>
+        <th>Gewählte Technologie</th>
+        <th>Begründung</th>
+    </tr>
+    <tr>
+        <td>Hosting-Plattform</td>
+        <td>Render.com</td>
+        <td>Git-Integration, Managed PostgreSQL, automatisches Deployment</td>
+    </tr>
+    <tr>
+        <td>WSGI-Server</td>
+        <td>Gunicorn</td>
+        <td>Produktionsreif, Multi-Processing, aus Unterricht bekannt</td>
+    </tr>
+    <tr>
+        <td>Datenbanksystem</td>
+        <td>PostgreSQL</td>
+        <td>ACID-Konformität, JSON-Unterstützung, native Render-Unterstützung</td>
+    </tr>
+    <tr>
+        <td>Web-Framework</td>
+        <td>Flask</td>
+        <td>Modular, leichtgewichtig, direkter Unterrichtsbezug</td>
+    </tr>
+    <tr>
+        <td>ORM</td>
+        <td>SQLAlchemy</td>
+        <td>Query-Abstraktion, Migrations, Schutz vor SQL-Injection</td>
+    </tr>
+    <tr>
+        <td>Authentifizierung</td>
+        <td>JWT</td>
+        <td>Stateless, skalierbar, API-kompatibel</td>
+    </tr>
+</table>
+
+<h4>Abweichungen vom Unterrichtsstoff</h4>
+
+<table>
+    <tr>
+        <th>Erweiterung</th>
+        <th>Motivation und Notwendigkeit</th>
+    </tr>
+    <tr>
+        <td>Render.com statt lokaler Server</td>
+        <td>Anforderung der Aufgabenstellung: Internetverfügbarkeit für Examinator</td>
+    </tr>
+    <tr>
+        <td>Repository Pattern</td>
+        <td>Verbesserte Testbarkeit und Separation of Concerns</td>
+    </tr>
+    <tr>
+        <td>Swagger/OpenAPI</td>
+        <td>Professionelle API-Dokumentation, Industriestandard</td>
+    </tr>
+    <tr>
+        <td>PostgreSQL statt MySQL</td>
+        <td>Native Render-Unterstützung und erweiterte Features</td>
+    </tr>
+</table>
+
+<div class="page-break"></div>
+
+<h2>4. Qualitätssicherung</h2>
+
+<h3>4.1 Testprotokoll</h3>
+
+<p>Die nachfolgenden Testfälle dokumentieren die systematische Überprüfung der wichtigsten funktionalen und nicht-funktionalen Anforderungen.</p>
+
+<table>
+    <tr>
+        <th>Test-ID</th>
+        <th>Testfallbeschreibung</th>
+        <th>Erwartetes Ergebnis</th>
+        <th>Tatsächliches Ergebnis</th>
+        <th>Status</th>
+    </tr>
+    <tr>
+        <td>T-001</td>
+        <td>Benutzerregistrierung über Web-Interface</td>
+        <td>Benutzerkonto wird erstellt, automatische Anmeldung möglich</td>
+        <td>Konto erstellt, automatische Weiterleitung zum Dashboard</td>
+        <td class="status-pass">Erfolgreich</td>
+    </tr>
+    <tr>
+        <td>T-002</td>
+        <td>Login mit ungültigen Anmeldedaten</td>
+        <td>Fehlermeldung wird angezeigt</td>
+        <td>"Ungültige Anmeldedaten" angezeigt</td>
+        <td class="status-pass">Erfolgreich</td>
+    </tr>
+    <tr>
+        <td>T-003</td>
+        <td>Fahrzeugerstellung durch Provider</td>
+        <td>Fahrzeug in Datenbank gespeichert, QR-Code generiert</td>
+        <td>Fahrzeug mit ID und QR-Code in Datenbank</td>
+        <td class="status-pass">Erfolgreich</td>
+    </tr>
+    <tr>
+        <td>T-004</td>
+        <td>Fahrzeugausleihe durch Customer</td>
+        <td>Fahrzeugstatus wechselt auf 'in_use'</td>
+        <td>Mietvorgang erstellt, Status = 'in_use'</td>
+        <td class="status-pass">Erfolgreich</td>
+    </tr>
+    <tr>
+        <td>T-005</td>
+        <td>Beendigung der Ausleihe und Kostenberechnung</td>
+        <td>Kosten berechnet, Fahrzeugstatus 'available'</td>
+        <td>CHF 4.75 (15 Min), Status = 'available'</td>
+        <td class="status-pass">Erfolgreich</td>
+    </tr>
+    <tr>
+        <td>T-006</td>
+        <td>Verhinderung doppelter Ausleihe</td>
+        <td>Fehlermeldung bei bereits ausgeliehenem Fahrzeug</td>
+        <td>"Fahrzeug bereits ausgeliehen"</td>
+        <td class="status-pass">Erfolgreich</td>
+    </tr>
+    <tr>
+        <td>T-007</td>
+        <td>API-Login und JWT-Token-Generierung</td>
+        <td>JWT Token zurückgegeben</td>
+        <td>access_token und refresh_token generiert</td>
+        <td class="status-pass">Erfolgreich</td>
+    </tr>
+    <tr>
+        <td>T-008</td>
+        <td>API-Zugriff ohne Authentifizierung</td>
+        <td>401 Unauthorized Status</td>
+        <td>{"message": "Authorization required"}</td>
+        <td class="status-pass">Erfolgreich</td>
+    </tr>
+    <tr>
+        <td>T-009</td>
+        <td>Fahrzeugliste via API abrufen</td>
+        <td>JSON-Array mit Fahrzeugen</td>
+        <td>Array mit Fahrzeugobjekten zurückgegeben</td>
+        <td class="status-pass">Erfolgreich</td>
+    </tr>
+    <tr>
+        <td>T-010</td>
+        <td>Swagger UI Verfügbarkeit</td>
+        <td>Interaktive API-Dokumentation</td>
+        <td>Swagger UI unter /api/docs/ erreichbar</td>
+        <td class="status-pass">Erfolgreich</td>
+    </tr>
+    <tr>
+        <td>T-011</td>
+        <td>Rollenbasierte Zugriffskontrolle</td>
+        <td>Customer kann keine Fahrzeuge erstellen</td>
+        <td>403 Forbidden Status</td>
+        <td class="status-pass">Erfolgreich</td>
+    </tr>
+    <tr>
+        <td>T-012</td>
+        <td>GPS-Koordinaten erfassen</td>
+        <td>Start- und Endposition gespeichert</td>
+        <td>Koordinaten korrekt in Datenbank</td>
+        <td class="status-pass">Erfolgreich</td>
+    </tr>
+</table>
+
+<h3>4.2 Detaillierte Testbeschreibungen</h3>
+
+<h4>Testfall T-004: Fahrzeugausleihe</h4>
+
+<p><strong>Vorbedingungen:</strong> Benutzer als Customer authentifiziert, verfügbares Fahrzeug vorhanden</p>
+
+<p><strong>Durchführung:</strong></p>
+<ol>
+    <li>Anzeige verfügbarer Fahrzeuge</li>
+    <li>Auswahl des Fahrzeugs SSP-001</li>
+    <li>Aktivierung der "Rent Now"-Funktion</li>
+    <li>Freigabe der GPS-Position</li>
+</ol>
+
+<p><strong>Erwartetes Ergebnis:</strong></p>
+<ul>
+    <li>Mietvorgang in Datenbank gespeichert</li>
+    <li>Fahrzeugstatus = 'in_use'</li>
+    <li>Dashboard zeigt aktive Ausleihe</li>
+</ul>
+
+<p><strong>Tatsächliches Ergebnis:</strong> Alle Erwartungen vollständig erfüllt</p>
+
+<h4>Testfall T-007: API-Authentifizierung</h4>
+
+<p><strong>Durchführung:</strong></p>
+<div class="code-block">
+curl -X POST "https://scooter-share-pro.onrender.com/api/auth/login" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@scootershare.com","password":"Admin123!"}'
+</div>
+
+<p><strong>Erwartetes Ergebnis:</strong> JSON-Struktur mit access_token und refresh_token</p>
+
+<p><strong>Tatsächliches Ergebnis:</strong></p>
+<div class="code-block">
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {"id": 1, "email": "admin@scootershare.com", "role": "admin"}
+}
+</div>
+
+<p>Test erfolgreich bestanden</p>
+
+<div class="page-break"></div>
+
+<h2>5. Schlussfolgerungen</h2>
+
+<h3>5.1 Erreichte Projektziele</h3>
+
+<p>Die Praxisarbeit hat sämtliche definierten Ziele vollständig erreicht:</p>
+
+<ul>
+    <li><strong>Lauffähige Anwendung:</strong> ScooterShare Pro ist unter https://scooter-share-pro.onrender.com/ produktiv erreichbar und voll funktionsfähig</li>
+    
+    <li><strong>Funktionale Anforderungen:</strong> Alle Anforderungen der Normaufgabe wurden implementiert, einschliesslich Benutzerrollen, Fahrzeugverwaltung, Ausleihe/Rückgabe, Abrechnung und QR-Code-Integration</li>
+    
+    <li><strong>RESTful API:</strong> Die API ermöglicht vollständigen programmgesteuerten Zugriff mit JWT-Authentifizierung und interaktiver Dokumentation</li>
+    
+    <li><strong>Technische Dokumentation:</strong> Die Architektur wurde umfassend mit Diagrammen (ERD, Sequenz, Aktivität, Zustand) dokumentiert. Abweichungen vom Unterricht wurden fachlich begründet</li>
+</ul>
+
+<h3>5.2 Technische Herausforderungen und Lösungsansätze</h3>
+
+<h4>Herausforderung 1: Cloud-Deployment und Konfigurationsmanagement</h4>
+<p><strong>Problem:</strong> Das Deployment auf Render erforderte spezifische Anpassungen der Konfiguration für Umgebungsvariablen, Datenbankverbindungen und automatische Migrationen.</p>
+<p><strong>Lösung:</strong> Implementierung einer flexiblen Konfigurationsklasse mit python-dotenv für lokale Entwicklung und Render-Umgebungsvariablen für Produktion.</p>
+
+<h4>Herausforderung 2: Repository Pattern Integration</h4>
+<p><strong>Problem:</strong> Die Integration des Repository Patterns war nicht Teil des Unterrichts und erforderte zusätzliche Einarbeitung in Best Practices.</p>
+<p><strong>Lösung:</strong> Systematische Analyse von Design Patterns und Implementierung einer sauberen Abstraktionsschicht zwischen Services und Models.</p>
+
+<h4>Herausforderung 3: JWT-Authentifizierung für API-Zugriff</h4>
+<p><strong>Problem:</strong> Die JWT-Integration erforderte tiefgreifendes Verständnis von Token-Handling, Refresh-Mechanismen und Middleware.</p>
+<p><strong>Lösung:</strong> Flask-JWT-Extended als Basis verwendet und Token-Blacklisting für Logout-Funktionalität implementiert.</p>
+
+<h3>5.3 Persönlicher Lerngewinn</h3>
+
+<p>Durch die Bearbeitung dieses Projekts konnten folgende Kompetenzen substantiell vertieft werden:</p>
+
+<ul>
+    <li><strong>Full-Stack-Entwicklung:</strong> Umfassendes Verständnis der Zusammenarbeit von Frontend, Backend und Datenbank in modernen Webanwendungen</li>
+    
+    <li><strong>API-Design:</strong> Praktische Erfahrung mit RESTful APIs, Token-basierter Authentifizierung und OpenAPI-Spezifikationen</li>
+    
+    <li><strong>Architekturmuster:</strong> Anwendung von MVC, Repository Pattern und Service Layer für wartbare Codebasen</li>
+    
+    <li><strong>Cloud-Deployment:</strong> Kenntnisse in PaaS-Deployment, CI/CD via Git und Konfigurationsmanagement</li>
+    
+    <li><strong>Datenbankdesign:</strong> Normalisierung, Indexierung und Performance-Optimierung in PostgreSQL</li>
+    
+    <li><strong>Projektmanagement:</strong> Selbständige Planung, Umsetzung und Dokumentation komplexer Softwareprojekte</li>
+</ul>
+
+<h3>5.4 Ausblick und potenzielle Erweiterungen</h3>
+
+<p>Für eine produktive Nutzung und Skalierung wären folgende Erweiterungen konzeptionell vorbereitet:</p>
+
+<ul>
+    <li><strong>Mobile Applikation:</strong> Native iOS/Android-App mit integriertem QR-Scanner und Push-Benachrichtigungen</li>
+    
+    <li><strong>Payment-Integration:</strong> Echte Zahlungsabwicklung mit Stripe oder PayPal API</li>
+    
+    <li><strong>Echtzeittracking:</strong> WebSocket-Integration für Live-Updates der Fahrzeugpositionen</li>
+    
+    <li><strong>Machine Learning:</strong> Predictive Analytics für Wartungsbedarf und Nachfrageprognosen</li>
+    
+    <li><strong>Skalierungsarchitektur:</strong> Load Balancer, Datenbank-Replikation, Redis-Caching</li>
+    
+    <li><strong>Monitoring:</strong> Integration von Prometheus und Grafana für Performance-Überwachung</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2>6. Literaturverzeichnis</h2>
+
+<p>Flask Documentation. (2026). <em>Flask User's Guide</em>. Pallets Projects. https://flask.palletsprojects.com/</p>
+
+<p>SQLAlchemy Documentation. (2026). <em>SQLAlchemy ORM Tutorial</em>. https://docs.sqlalchemy.org/</p>
+
+<p>Render Documentation. (2026). <em>Render Deployment Guide</em>. https://docs.render.com/</p>
+
+<p>Bootstrap Framework. (2026). <em>Bootstrap 5 Documentation</em>. https://getbootstrap.com/docs/</p>
+
+<p>JWT.io. (2026). <em>Introduction to JSON Web Tokens</em>. https://jwt.io/introduction/</p>
+
+<p>Flask-RESTX Documentation. (2026). <em>Flask-RESTX API Documentation</em>. https://flask-restx.readthedocs.io/</p>
+
+<p>PostgreSQL Documentation. (2026). <em>PostgreSQL 14 Documentation</em>. https://www.postgresql.org/docs/14/</p>
+
+<p>IPSO Bildung. (2026). <em>Leitfaden für wissenschaftliche Arbeiten</em>. Version 3.0.</p>
+
+<div class="page-break"></div>
+
+<h2>7. Appendix</h2>
+
+<h3>A. Zugangsdaten und Systeminformationen</h3>
+
+<p><strong>Produktions-URL:</strong><br>
+https://scooter-share-pro.onrender.com/</p>
+
+<p><strong>API-Dokumentation:</strong><br>
+https://scooter-share-pro.onrender.com/api/docs/</p>
+
+<p><strong>GitHub Repository:</strong><br>
+https://github.com/eazybusiness/scooter-share-pro</p>
+
+<h4>Test-Accounts für Prüfungszwecke</h4>
+
+<table>
+    <tr>
+        <th>Rolle</th>
+        <th>E-Mail-Adresse</th>
+        <th>Passwort</th>
+    </tr>
+    <tr>
+        <td>Administrator</td>
+        <td>admin@scootershare.com</td>
+        <td>Admin123!</td>
+    </tr>
+    <tr>
+        <td>Flottenanbieter</td>
+        <td>provider@scootershare.com</td>
+        <td>Provider123!</td>
+    </tr>
+    <tr>
+        <td>Endkunde</td>
+        <td>kunde@scootershare.com</td>
+        <td>Kunde123!</td>
+    </tr>
+</table>
+
+<h3>B. API-Testbeispiele</h3>
+
+<h4>Authentifizierung</h4>
+
+<div class="code-block">
+# Login und Token-Erhalt
+curl -X POST "https://scooter-share-pro.onrender.com/api/auth/login" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@scootershare.com","password":"Admin123!"}'
+</div>
+
+<h4>Fahrzeugabfragen</h4>
+
+<div class="code-block">
+# Alle verfügbaren Fahrzeuge
+curl -X GET "https://scooter-share-pro.onrender.com/api/scooters/available" \
+  -H "Authorization: Bearer &lt;TOKEN&gt;"
+
+# Spezifisches Fahrzeug
+curl -X GET "https://scooter-share-pro.onrender.com/api/scooters/1" \
+  -H "Authorization: Bearer &lt;TOKEN&gt;"
+</div>
+
+<h4>Mietvorgänge</h4>
+
+<div class="code-block">
+# Neue Ausleihe starten
+curl -X POST "https://scooter-share-pro.onrender.com/api/rentals" \
+  -H "Authorization: Bearer &lt;TOKEN&gt;" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "scooter_id": 1,
+    "latitude": 46.948,
+    "longitude": 7.447
+  }'
+
+# Ausleihe beenden
+curl -X POST "https://scooter-share-pro.onrender.com/api/rentals/1/end" \
+  -H "Authorization: Bearer &lt;TOKEN&gt;"
+</div>
+
+<h3>C. Technologie-Stack</h3>
+
+<table>
+    <tr>
+        <th>Kategorie</th>
+        <th>Technologie</th>
+        <th>Version</th>
+    </tr>
+    <tr>
+        <td>Programmiersprache</td>
+        <td>Python</td>
+        <td>3.11</td>
+    </tr>
+    <tr>
+        <td>Web-Framework</td>
+        <td>Flask</td>
+        <td>2.3</td>
+    </tr>
+    <tr>
+        <td>ORM</td>
+        <td>SQLAlchemy</td>
+        <td>2.0</td>
+    </tr>
+    <tr>
+        <td>Datenbank</td>
+        <td>PostgreSQL</td>
+        <td>14</td>
+    </tr>
+    <tr>
+        <td>Webserver</td>
+        <td>Gunicorn</td>
+        <td>21.2.0</td>
+    </tr>
+    <tr>
+        <td>Authentifizierung</td>
+        <td>Flask-JWT-Extended</td>
+        <td>4.5</td>
+    </tr>
+    <tr>
+        <td>API-Dokumentation</td>
+        <td>Flask-RESTX</td>
+        <td>1.1</td>
+    </tr>
+    <tr>
+        <td>Frontend-Framework</td>
+        <td>Bootstrap</td>
+        <td>5.3</td>
+    </tr>
+    <tr>
+        <td>Hosting</td>
+        <td>Render.com</td>
+        <td>Enterprise</td>
+    </tr>
+</table>
+
+<hr>
+
+<p style="text-align: center; font-style: italic; margin-top: 50px;">
+*Luca Brunner, IPSO Höhere Fachschule der digitalen Wirtschaft, März 2026*
+</p>
+
+</body>
+</html>

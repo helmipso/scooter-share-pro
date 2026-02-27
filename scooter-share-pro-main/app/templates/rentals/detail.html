@@ -1,0 +1,337 @@
+{% extends "base.html" %}
+
+{% block title %}Ausleihe Details - ScooterShare Pro{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4>Ausleihe #{{ rental.rental_code }}</h4>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <h5>Ausleihinformationen</h5>
+                        <table class="table table-sm">
+                            <tr>
+                                <th>Status:</th>
+                                <td>
+                                    {% if rental.status == 'active' %}
+                                        <span class="badge bg-success">Aktiv</span>
+                                    {% elif rental.status == 'completed' %}
+                                        <span class="badge bg-primary">Abgeschlossen</span>
+                                    {% elif rental.status == 'cancelled' %}
+                                        <span class="badge bg-danger">Storniert</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ rental.status }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Scooter:</th>
+                                <td>
+                                    <a href="{{ url_for('web.scooter_detail', scooter_id=rental.scooter.id) }}">
+                                        {{ rental.scooter.identifier }} ({{ rental.scooter.model }})
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Kunde:</th>
+                                <td>{{ rental.user.get_full_name() }}</td>
+                            </tr>
+                            <tr>
+                                <th>Startzeit:</th>
+                                <td>{{ (rental.start_time|localtime).strftime('%d.%m.%Y %H:%M') if rental.start_time else '-' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Endzeit:</th>
+                                <td>
+                                    {% if rental.end_time %}
+                                        {{ (rental.end_time|localtime).strftime('%d.%m.%Y %H:%M') }}
+                                    {% else %}
+                                        Noch aktiv
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Dauer:</th>
+                                <td>{{ rental.get_duration_minutes() }} Minuten</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Kosten</h5>
+                        <table class="table table-sm">
+                            <tr>
+                                <th>Grundgebühr:</th>
+                                <td>CHF {{ "%.2f"|format(rental.base_fee) }}</td>
+                            </tr>
+                            <tr>
+                                <th>Preis pro Minute:</th>
+                                <td>CHF {{ "%.2f"|format(rental.per_minute_rate) }}</td>
+                            </tr>
+                            <tr>
+                                <th>Gesamtkosten:</th>
+                                <td><strong>CHF {{ "%.2f"|format(rental.total_cost or 0) }}</strong></td>
+                            </tr>
+                        </table>
+
+                        {% if rental.rating %}
+                        <h5 class="mt-3">Bewertung</h5>
+                        <p class="fs-4">
+                            {% if rental.rating >= 1 %}<i class="bi bi-star-fill text-warning"></i>{% else %}<i class="bi bi-star text-warning"></i>{% endif %}
+                            {% if rental.rating >= 2 %}<i class="bi bi-star-fill text-warning"></i>{% else %}<i class="bi bi-star text-warning"></i>{% endif %}
+                            {% if rental.rating >= 3 %}<i class="bi bi-star-fill text-warning"></i>{% else %}<i class="bi bi-star text-warning"></i>{% endif %}
+                            {% if rental.rating >= 4 %}<i class="bi bi-star-fill text-warning"></i>{% else %}<i class="bi bi-star text-warning"></i>{% endif %}
+                            {% if rental.rating >= 5 %}<i class="bi bi-star-fill text-warning"></i>{% else %}<i class="bi bi-star text-warning"></i>{% endif %}
+                        </p>
+                        {% if rental.feedback %}
+                            <p class="text-muted">{{ rental.feedback }}</p>
+                        {% endif %}
+                        {% elif rental.status == 'completed' and current_user.id == rental.user_id %}
+                        <div class="alert alert-info mt-3">
+                            <i class="bi bi-info-circle"></i>
+                            <small>Diese Ausleihe wurde noch nicht bewertet. <a href="#" onclick="document.querySelector('[data-bs-target=\'#ratingModal\']').click()">Jetzt bewerten</a></small>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <h5>Standorte</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Startpunkt:</strong></p>
+                        <p>
+                            {% if rental.start_address %}
+                                {{ rental.start_address }}
+                                <br><small class="text-muted">{{ rental.start_latitude }}, {{ rental.start_longitude }}</small>
+                            {% else %}
+                                {{ rental.start_latitude }}, {{ rental.start_longitude }}
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Endpunkt:</strong></p>
+                        <p>
+                            {% if rental.end_address %}
+                                {{ rental.end_address }}
+                                <br><small class="text-muted">{{ rental.end_latitude }}, {{ rental.end_longitude }}</small>
+                            {% else %}
+                                {% if rental.end_latitude %}
+                                    {{ rental.end_latitude }}, {{ rental.end_longitude }}
+                                {% else %}
+                                    <em class="text-muted">Noch nicht beendet</em>
+                                {% endif %}
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    {% if rental.status == 'active' and current_user.id == rental.user_id %}
+                        <form method="POST" action="{{ url_for('web.end_rental', rental_id=rental.id) }}" style="display: inline;" id="endRentalForm">
+                            <input type="hidden" name="latitude" id="endLatitude">
+                            <input type="hidden" name="longitude" id="endLongitude">
+                            <button type="button" class="btn btn-success" onclick="handleEndRental()">
+                                <i class="bi bi-stop-circle"></i> Ausleihe beenden
+                            </button>
+                        </form>
+                        <button type="button" class="btn btn-outline-success" onclick="endWithoutLocation()" style="margin-left: 10px;">
+                            <i class="bi bi-geo-alt-slash"></i> Ohne Standort beenden
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#manualLocationModal" style="margin-left: 10px;">
+                            <i class="bi bi-geo-alt"></i> Standort manuell eingeben
+                        </button>
+                        <form method="POST" action="{{ url_for('web.cancel_rental', rental_id=rental.id) }}" style="display: inline; margin-left: 10px;">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-x-circle"></i> Stornieren
+                            </button>
+                        </form>
+                    {% endif %}
+                    
+                    {% if rental.status == 'completed' and not rental.rating and current_user.id == rental.user_id %}
+                        <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#ratingModal">
+                            <i class="bi bi-star"></i> Bewerten
+                        </button>
+                    {% endif %}
+                    
+                    <a href="{{ url_for('web.rentals_list') }}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Zurück
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        {% if rental.payments.count() > 0 %}
+        <div class="card">
+            <div class="card-header">
+                <h5>Zahlungen</h5>
+            </div>
+            <div class="card-body">
+                {% for payment in rental.payments %}
+                <div class="mb-2">
+                    <p class="mb-1">
+                        <strong>CHF {{ "%.2f"|format(payment.amount) }}</strong>
+                        <span class="badge bg-{{ 'success' if payment.status == 'completed' else 'warning' }}">
+                            {{ payment.status }}
+                        </span>
+                    </p>
+                    <small class="text-muted">{{ payment.created_at.strftime('%d.%m.%Y %H:%M') if payment.created_at else '-' }}</small>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function handleEndRental() {
+    // Zeige Lade-Status
+    const button = event.target;
+    const originalText = button.innerHTML;
+    button.innerHTML = '<i class="bi bi-hourglass-split"></i> Standort wird ermittelt...';
+    button.disabled = true;
+    
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                // Erfolg - Koordinaten setzen
+                document.getElementById('endLatitude').value = position.coords.latitude;
+                document.getElementById('endLongitude').value = position.coords.longitude;
+                console.log('Position gefunden:', position.coords.latitude, position.coords.longitude);
+                
+                // Formular absenden
+                document.getElementById('endRentalForm').submit();
+            },
+            function(error) {
+                // Fehler - trotzdem ohne Koordinaten fortfahren
+                console.warn('Geolocation Fehler:', error.message);
+                document.getElementById('endLatitude').value = '';
+                document.getElementById('endLongitude').value = '';
+                
+                // Bestätigung anzeigen
+                if (confirm('Standort konnte nicht ermittelt werden. Trotzdem beenden?')) {
+                    document.getElementById('endRentalForm').submit();
+                } else {
+                    // Button zurücksetzen
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                }
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0
+            }
+        );
+    } else {
+        // Kein Geolocation unterstützt
+        if (confirm('Ihr Browser unterstützt keine Standortermittlung. Trotzdem beenden?')) {
+            document.getElementById('endRentalForm').submit();
+        } else {
+            button.innerHTML = originalText;
+            button.disabled = false;
+        }
+    }
+}
+
+function endWithoutLocation() {
+    if (confirm('Möchten Sie die Ausleihe wirklich ohne Endstandort beenden?')) {
+        // Formular ohne Koordinaten absenden
+        document.getElementById('endLatitude').value = '';
+        document.getElementById('endLongitude').value = '';
+        document.getElementById('endRentalForm').submit();
+    }
+}
+
+function submitManualLocation() {
+    const lat = document.getElementById('manualLatitude').value;
+    const lng = document.getElementById('manualLongitude').value;
+    
+    if (!lat || !lng) {
+        alert('Bitte geben Sie beide Koordinaten ein.');
+        return;
+    }
+    
+    // Koordinaten in das Formular eintragen
+    document.getElementById('endLatitude').value = lat;
+    document.getElementById('endLongitude').value = lng;
+    
+    // Modal schließen
+    const modal = bootstrap.Modal.getInstance(document.getElementById('manualLocationModal'));
+    modal.hide();
+    
+    // Formular absenden
+    document.getElementById('endRentalForm').submit();
+}
+</script>
+
+<!-- Manual Location Modal -->
+<div class="modal fade" id="manualLocationModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Endstandort manuell eingeben</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted">Geben Sie die Koordinaten des Endstandorts ein oder verwenden Sie die Karte.</p>
+                <div class="mb-3">
+                    <label class="form-label">Breitengrad (Latitude)</label>
+                    <input type="number" step="0.000001" class="form-control" id="manualLatitude" placeholder="z.B. 50.7654" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Längengrad (Longitude)</label>
+                    <input type="number" step="0.000001" class="form-control" id="manualLongitude" placeholder="z.B. 6.8721" required>
+                </div>
+                <div class="alert alert-info">
+                    <small><i class="bi bi-info-circle"></i> Sie können die Koordinaten z.B. von Google Maps kopieren.</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Abbrechen</button>
+                <button type="button" class="btn btn-primary" onclick="submitManualLocation()">Ausleihe beenden</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Rating Modal -->
+<div class="modal fade" id="ratingModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('web.rate_rental', rental_id=rental.id) }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Ausleihe bewerten</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Bewertung</label>
+                        <select name="rating" class="form-select" required>
+                            <option value="">Bitte wählen...</option>
+                            <option value="5">⭐⭐⭐⭐⭐ Ausgezeichnet</option>
+                            <option value="4">⭐⭐⭐⭐ Sehr gut</option>
+                            <option value="3">⭐⭐⭐ Gut</option>
+                            <option value="2">⭐⭐ Befriedigend</option>
+                            <option value="1">⭐ Mangelhaft</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Feedback (optional)</label>
+                        <textarea name="feedback" class="form-control" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Abbrechen</button>
+                    <button type="submit" class="btn btn-primary">Bewertung abgeben</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
